@@ -103,3 +103,7 @@ dependencies (a fingerprint that is too coarse voids too often, too fine misses 
 ## 7. Future work
 GitHub PR opening, more plugins (see docs/vision.md), real-model evaluation, a small usability study of approval
 cards (approval fatigue), a hold-time experiment (how long approvals stay open in practice).
+
+## Implementation detail
+The implemented system and local live-demo configuration are described in
+[implementation.md](implementation.md).

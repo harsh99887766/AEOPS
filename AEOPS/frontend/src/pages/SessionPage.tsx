@@ -10,6 +10,7 @@ export function SessionPage({ threadId, onCreated }: { threadId: string | null; 
   const [text, setText] = useState("");
   const [repo, setRepo] = useState("");
   const [ci, setCi] = useState("");
+  const [query, setQuery] = useState("");
   const [deliver, setDeliver] = useState("");
   const [prRepo, setPrRepo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,6 +41,7 @@ export function SessionPage({ threadId, onCreated }: { threadId: string | null; 
     const t: Record<string, string> = {};
     if (repo) t.repo = repo;
     if (ci) t[/^https?:/.test(ci) ? "ci_run" : "ci_log"] = ci;
+    if (query.trim()) t.query = query.trim();
     if (deliver) t.deliver = deliver;
     if (deliver === "pr" && prRepo) t.pr_repo = prRepo;
     return Object.keys(t).length ? t : null;
@@ -116,6 +118,15 @@ export function SessionPage({ threadId, onCreated }: { threadId: string | null; 
           {!threadId && (
             <details className="options">
               <summary className="muted">Options</summary>
+              <textarea
+                className="repo query-input"
+                aria-label="Database SELECT query"
+                placeholder="Read-only SQL query (single SELECT for database issues)"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                rows={3}
+              />
+              <p className="muted">Database diagnosis accepts a single SELECT query; it is inspected read-only.</p>
               <input className="repo" aria-label="CI run URL or log file" placeholder="CI run URL or log file (CI problems)" value={ci} onChange={(e) => setCi(e.target.value)} />
               <label className="muted">
                 Deliver the fix as{" "}

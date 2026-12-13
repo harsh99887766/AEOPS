@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: 2026-11-15
+Last updated: 2026-12-13
 
 ## What exists (see docs/architecture.md for the vision-to-code map)
 Engine, shared workflow and gates, commit-time validation, plugins **github, ci, aws, database**, plugin
@@ -14,6 +14,8 @@ WebSocket API, React UI, CLI, secret providers (Vault / encrypted file / env), e
 - NOT verified: the live GitHub API (CI log fetch and the PR flow use mocks written from the REST docs; API version header `2026-03-10` is taken from the docs), a real LLM, a real Vault server, real AWS, Docker/Compose, Linux `bwrap` sandbox, CI on a remote (there is no remote), fastembed.
 
 ## Decisions (newest first)
+- `../test-rrepo/` contains an isolated Docker Compose demo using the real API/router/database plugin and a disposable local PostgreSQL database; the database change still waits for approval.
+- The standalone `#/demo` classifies issue text to simulated GitHub, AWS, or database workflows; routing and actions are local demo behavior, not backend plugin execution.
 - Plugins are discovered from folders; adding one needs no edit elsewhere. Programmatic `register()` is a trusted path that grants everything; the API lifecycle is strict; `BOOTSTRAP_PLUGINS` seeds active plugins on first start; the CLI activates all.
 - Permission checks are enforced by the framework and re-checked at execute/revert; revoke/deactivate voids open approvals. A grant is not a credential limit.
 - Workspaces are deleted when a session is terminal (never while waiting); `fix.patch` and logs stay; copies exclude symlinks and secret files.

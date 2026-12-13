@@ -63,6 +63,16 @@ cd backend && BOOTSTRAP_PLUGINS=github APP_ENV=dev ADMIN_PASSWORD=choose-one JWT
 cd frontend && npm run dev          # http://localhost:5173, proxies /api to :8000
 ```
 
+To explore the interactive UI without starting the API or signing in, open `http://localhost:5173/#/demo`.
+Enter an issue or choose a sample. The demo keyword classifier routes it to a simulated GitHub, AWS,
+or database plugin and walks through diagnosis, approval, commit-time checks, verification, and a
+separately approved revert. This is a UI simulation: it does not call the backend, use the production
+router, or change a real system. To try real plugin routing and execution, sign in to a backend-enabled
+session and use the New session page.
+
+For a Docker-based local demo with the real API, router, database plugin, and a disposable seeded
+PostgreSQL instance, see [the live demo setup](../test-rrepo/README.md). It requires no AWS account.
+
 Create logins for teammates (there is no sign-up page; the admin account comes from the environment):
 
 ```bash

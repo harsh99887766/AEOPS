@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-demo-only}
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init/01-seed.sql:/docker-entrypoint-initdb.d/01-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../AEOPS/backend
+      dockerfile: ../../test-rrepo/Dockerfile
+    environment:
+      APP_ENV: dev
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-demo-admin-change-this}
+      JWT_SECRET: ${JWT_SECRET:-local-demo-secret-change-before-sharing-123456}
+      SECRET_PROVIDER: env
+      LLM_PROVIDER: fake
+      DATABASE_URL: sqlite:////data/aeops.db
+      CHECKPOINT_PATH: /data/checkpoints.db
+      ARTIFACTS_DIR: /data/artifacts
+      BOOTSTRAP_PLUGINS: ""
+    volumes:
+      - app-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    environment:
+      API_TARGET: http://api:8000
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "127.0.0.1:5174:5173"
+    volumes:
+      - ../AEOPS/frontend:/app
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  app-data:
+  frontend-node-modules:
+  postgres-data:

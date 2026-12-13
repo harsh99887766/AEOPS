@@ -3,6 +3,7 @@ import { api, auth } from "./api/client";
 import { HistoryPage } from "./pages/HistoryPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PluginsPage } from "./pages/PluginsPage";
+import { DemoPage } from "./pages/DemoPage";
 import { SessionPage } from "./pages/SessionPage";
 import type { SessionSummary } from "./types";
 
@@ -20,18 +21,19 @@ export default function App() {
   const [authed, setAuthed] = useState(!!auth.token);
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const hash = useHash();
+  const [, page, id] = hash.split("/");
   useEffect(() => {
     const f = () => setAuthed(false);
     window.addEventListener("aeops-logout", f);
     return () => window.removeEventListener("aeops-logout", f);
   }, []);
   useEffect(() => {
-    if (authed) api<SessionSummary[]>("/sessions").then(setSessions).catch(() => setSessions([]));
-  }, [authed, hash]);
+    if (authed && page !== "demo") api<SessionSummary[]>("/sessions").then(setSessions).catch(() => setSessions([]));
+  }, [authed, page]);
 
+  if (page === "demo") return <DemoPage />;
   if (!authed) return <LoginPage onLogin={() => setAuthed(true)} />;
 
-  const [, page, id] = hash.split("/");
   return (
     <div className="shell">
       <aside className="side">

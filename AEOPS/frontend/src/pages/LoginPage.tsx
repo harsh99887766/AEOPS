@@ -27,6 +27,7 @@ export function LoginPage({ onLogin }: { onLogin: () => void }) {
       <label className="field">Password<input className="plain" type="password" value={password} onChange={(e) => setP(e.target.value)} /></label>
       {err && <p role="alert" className="bad">{err}</p>}
       <button className="btn primary" type="submit">Sign in</button>
+      <p className="muted login-demo">Want to explore first? <a href="#/demo">Open the interactive demo</a></p>
     </form>
   );
 }
